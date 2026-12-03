@@ -20,11 +20,68 @@ export class AuthError extends Error {
   }
 }
 
+export interface MembershipRecord {
+  tenant_id: string;
+  role: string;
+  status: string;
+  tenants:
+    | { id: string; name: string; slug: string; status: string }
+    | { id: string; name: string; slug: string; status: string }[]
+    | null;
+}
+
+/**
+ * Pure helper to select and validate a single active tenant membership.
+ * Never uses arbitrary LIMIT 1 selection when multiple active tenants exist.
+ */
+export function selectActiveMembership(
+  memberships: MembershipRecord[],
+  requestedTenantId?: string
+): { tenantId: string; tenantName: string; tenantSlug: string; role: TenantRole } {
+  const active = memberships.filter((m) => {
+    if (m.status !== "active") return false;
+    const t = Array.isArray(m.tenants) ? m.tenants[0] : m.tenants;
+    return Boolean(t && t.status === "active");
+  });
+
+  if (active.length === 0) {
+    throw new AuthError("Forbidden: no active tenant membership found", 403);
+  }
+
+  let chosen: MembershipRecord | undefined;
+
+  if (requestedTenantId) {
+    chosen = active.find((m) => m.tenant_id === requestedTenantId);
+    if (!chosen) {
+      throw new AuthError("Forbidden: not an active member of the requested tenant", 403);
+    }
+  } else if (active.length > 1) {
+    throw new AuthError(
+      "Conflict: user belongs to multiple active tenants; explicit tenant selection required",
+      409
+    );
+  } else {
+    chosen = active[0];
+  }
+
+  const tenant = Array.isArray(chosen.tenants) ? chosen.tenants[0] : chosen.tenants!;
+
+  return {
+    tenantId: chosen.tenant_id,
+    tenantName: tenant.name,
+    tenantSlug: tenant.slug,
+    role: chosen.role as TenantRole,
+  };
+}
+
 /**
  * Resolves the authenticated user and their active tenant membership server-side.
- * Never trusts client-provided tenant_id.
+ * Never trusts client-provided tenant_id without verifying active membership.
  */
-export async function resolveTenantContext(requiredPermission?: Permission): Promise<TenantContext> {
+export async function resolveTenantContext(
+  requiredPermission?: Permission,
+  requestedTenantId?: string
+): Promise<TenantContext> {
   const supabase = await createClient();
   const {
     data: { user },
@@ -35,46 +92,31 @@ export async function resolveTenantContext(requiredPermission?: Permission): Pro
     throw new AuthError("Unauthorized: authentication required", 401);
   }
 
-  const { data: membership, error: membershipError } = await supabase
+  const { data: memberships, error: membershipError } = await supabase
     .from("memberships")
     .select("tenant_id, role, status, tenants(id, name, slug, status)")
-    .eq("user_id", user.id)
-    .eq("status", "active")
-    .limit(1)
-    .maybeSingle();
+    .eq("user_id", user.id);
 
   if (membershipError) {
-    logger.error("Failed to resolve tenant membership", {
+    logger.error("Failed to resolve tenant memberships", {
       userId: user.id,
       error: membershipError.message,
     });
-    throw new AuthError("Failed to resolve tenant membership", 500);
+    throw new AuthError("Failed to resolve tenant memberships", 500);
   }
 
-  if (!membership || !membership.tenants) {
-    throw new AuthError("Forbidden: no active tenant membership found", 403);
-  }
+  const resolved = selectActiveMembership(
+    (memberships ?? []) as MembershipRecord[],
+    requestedTenantId
+  );
 
-  const tenant = Array.isArray(membership.tenants)
-    ? membership.tenants[0]
-    : membership.tenants;
-
-  if (!tenant || tenant.status !== "active") {
-    throw new AuthError("Forbidden: tenant is not active", 403);
-  }
-
-  const role = membership.role as TenantRole;
-
-  if (requiredPermission && !hasPermission(role, requiredPermission)) {
+  if (requiredPermission && !hasPermission(resolved.role, requiredPermission)) {
     throw new AuthError(`Forbidden: missing permission '${requiredPermission}'`, 403);
   }
 
   return {
     userId: user.id,
     email: user.email ?? null,
-    tenantId: membership.tenant_id,
-    tenantName: tenant.name,
-    tenantSlug: tenant.slug,
-    role,
+    ...resolved,
   };
 }

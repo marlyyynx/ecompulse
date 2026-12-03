@@ -2,10 +2,18 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 
+export function sanitizeRedirectPath(nextParam: string | null): string {
+  if (!nextParam) return "/dashboard";
+  if (!nextParam.startsWith("/") || nextParam.startsWith("//") || nextParam.includes("\\")) {
+    return "/dashboard";
+  }
+  return nextParam;
+}
+
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = searchParams.get("next") ?? "/dashboard";
+  const next = sanitizeRedirectPath(searchParams.get("next"));
 
   if (code && isSupabaseConfigured()) {
     const supabase = await createClient();
