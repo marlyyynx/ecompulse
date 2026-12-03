@@ -43,14 +43,36 @@ describe("PostgreSQL RLS & Isolation Integration Tests", () => {
 
     const parsedUrl = new URL(DATABASE_URL);
     const localHosts = new Set(["localhost", "127.0.0.1", "::1"]);
-    if (!localHosts.has(parsedUrl.hostname)) {
+    const isLocalHost = localHosts.has(parsedUrl.hostname);
+    const allowRemote = process.env.ECOMPULSE_ALLOW_REMOTE_TEST_DB === "true";
+
+    if (!isLocalHost && !allowRemote) {
       throw new Error(
-        `Refusing to run integration tests against non-local database host '${parsedUrl.hostname}'. Use an isolated local Supabase/PostgreSQL instance.`
+        `Refusing to run integration tests against non-local database host '${parsedUrl.hostname}'. Set ECOMPULSE_ALLOW_REMOTE_TEST_DB=true and mark the database as a disposable test environment.`
       );
     }
 
     client = new Client({ connectionString: DATABASE_URL });
     await client.connect();
+
+    if (!isLocalHost) {
+      const markerCheck = await client.query(
+        `SELECT to_regclass('public.ecompulse_test_env_marker') AS tbl`
+      );
+      if (!markerCheck.rows[0]?.tbl) {
+        throw new Error(
+          "Refusing to run against remote database: missing public.ecompulse_test_env_marker table."
+        );
+      }
+      const markerRow = await client.query(
+        `SELECT value FROM public.ecompulse_test_env_marker WHERE key = 'is_disposable_test_db'`
+      );
+      if (markerRow.rows[0]?.value !== "true") {
+        throw new Error(
+          "Refusing to run against remote database: ecompulse_test_env_marker.is_disposable_test_db is not 'true'."
+        );
+      }
+    }
 
     const has0001 = await client.query(`SELECT to_regclass('public.tenants') AS tbl`);
     if (!has0001.rows[0]?.tbl) {
