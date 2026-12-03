@@ -52,23 +52,32 @@ describe("PostgreSQL RLS & Isolation Integration Tests", () => {
     client = new Client({ connectionString: DATABASE_URL });
     await client.connect();
 
-    const tableCheck = await client.query(`SELECT to_regclass('public.tenants') AS tbl`);
-    if (!tableCheck.rows[0]?.tbl) {
+    const has0001 = await client.query(`SELECT to_regclass('public.tenants') AS tbl`);
+    if (!has0001.rows[0]?.tbl) {
       const m1 = fs.readFileSync(
         path.resolve(__dirname, "../supabase/migrations/0001_initial_schema.sql"),
         "utf-8"
       );
+      await client.query(m1);
+    }
+
+    const has0002 = await client.query(`SELECT to_regprocedure('public.is_tenant_member(uuid)') AS fn`);
+    if (!has0002.rows[0]?.fn) {
       const m2 = fs.readFileSync(
         path.resolve(__dirname, "../supabase/migrations/0002_rls_policies.sql"),
         "utf-8"
       );
+      await client.query(m2);
+    }
+
+    const has0003 = await client.query(
+      `SELECT to_regprocedure('public.provision_initial_tenant(text,text)') AS fn`
+    );
+    if (!has0003.rows[0]?.fn) {
       const m3 = fs.readFileSync(
         path.resolve(__dirname, "../supabase/migrations/0003_security_remediation.sql"),
         "utf-8"
       );
-
-      await client.query(m1);
-      await client.query(m2);
       await client.query(m3);
     }
 
