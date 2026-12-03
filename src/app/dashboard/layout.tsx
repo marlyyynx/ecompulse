@@ -12,6 +12,9 @@ export default async function DashboardLayout({
     try {
       await resolveTenantContext("tenant:read");
     } catch (error) {
+      if (error instanceof AuthError && error.statusCode === 409) {
+        redirect("/select-workspace");
+      }
       if (error instanceof AuthError && error.statusCode === 401) {
         redirect("/login");
       }

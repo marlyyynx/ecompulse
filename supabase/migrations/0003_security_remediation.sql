@@ -40,7 +40,7 @@ ALTER TABLE public.import_jobs
   ADD CONSTRAINT fk_import_jobs_integration_tenant
     FOREIGN KEY (integration_id, tenant_id)
     REFERENCES public.integrations (id, tenant_id)
-    ON DELETE SET NULL;
+    ON DELETE SET NULL (integration_id);
 
 -- Secure initial tenant provisioning RPC
 -- Allows a newly authenticated user to create a tenant and become its first owner

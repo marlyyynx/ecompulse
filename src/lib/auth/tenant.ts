@@ -1,6 +1,9 @@
+import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { logger } from "@/lib/logger";
 import { hasPermission, type Permission, type TenantRole } from "@/lib/auth/rbac";
+
+export const TENANT_COOKIE_NAME = "ecompulse_tenant_id";
 
 export interface TenantContext {
   userId: string;
@@ -105,9 +108,15 @@ export async function resolveTenantContext(
     throw new AuthError("Failed to resolve tenant memberships", 500);
   }
 
+  let effectiveTenantId = requestedTenantId;
+  if (!effectiveTenantId) {
+    const cookieStore = await cookies();
+    effectiveTenantId = cookieStore.get(TENANT_COOKIE_NAME)?.value;
+  }
+
   const resolved = selectActiveMembership(
     (memberships ?? []) as MembershipRecord[],
-    requestedTenantId
+    effectiveTenantId
   );
 
   if (requiredPermission && !hasPermission(resolved.role, requiredPermission)) {
@@ -119,4 +128,43 @@ export async function resolveTenantContext(
     email: user.email ?? null,
     ...resolved,
   };
+}
+
+export async function listActiveMemberships(): Promise<
+  Array<{ tenantId: string; tenantName: string; tenantSlug: string; role: TenantRole }>
+> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError || !user) {
+    throw new AuthError("Unauthorized: authentication required", 401);
+  }
+
+  const { data: memberships, error } = await supabase
+    .from("memberships")
+    .select("tenant_id, role, status, tenants(id, name, slug, status)")
+    .eq("user_id", user.id);
+
+  if (error) {
+    throw new AuthError("Failed to list tenant memberships", 500);
+  }
+
+  return ((memberships ?? []) as MembershipRecord[])
+    .filter((m) => {
+      if (m.status !== "active") return false;
+      const t = Array.isArray(m.tenants) ? m.tenants[0] : m.tenants;
+      return Boolean(t && t.status === "active");
+    })
+    .map((m) => {
+      const t = Array.isArray(m.tenants) ? m.tenants[0] : m.tenants!;
+      return {
+        tenantId: m.tenant_id,
+        tenantName: t.name,
+        tenantSlug: t.slug,
+        role: m.role as TenantRole,
+      };
+    });
 }
