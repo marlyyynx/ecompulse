@@ -56,7 +56,14 @@ export function selectActiveMembership(
   if (requestedTenantId) {
     chosen = active.find((m) => m.tenant_id === requestedTenantId);
     if (!chosen) {
-      throw new AuthError("Forbidden: not an active member of the requested tenant", 403);
+      if (active.length === 1) {
+        chosen = active[0];
+      } else {
+        throw new AuthError(
+          "Conflict: stale workspace selection; explicit tenant selection required",
+          409
+        );
+      }
     }
   } else if (active.length > 1) {
     throw new AuthError(

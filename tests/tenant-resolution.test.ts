@@ -41,9 +41,15 @@ describe("Tenant resolution (selectActiveMembership)", () => {
     expect(resolved.role).toBe("analyst");
   });
 
-  it("rejects requested tenant if user is not an active member", () => {
+  it("falls back to the single active workspace when cookie contains a stale tenant ID", () => {
+    const resolved = selectActiveMembership([activeTenantA], "stale-tenant-id");
+    expect(resolved.tenantId).toBe("tenant-a");
+    expect(resolved.role).toBe("owner");
+  });
+
+  it("throws 409 Conflict when cookie is stale and user has multiple active workspaces", () => {
     expect(() =>
-      selectActiveMembership([activeTenantA], "tenant-b")
-    ).toThrow(/not an active member/);
+      selectActiveMembership([activeTenantA, activeTenantB], "stale-tenant-id")
+    ).toThrow(/stale workspace selection/);
   });
 });

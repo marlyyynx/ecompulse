@@ -41,25 +41,36 @@ describe("PostgreSQL RLS & Isolation Integration Tests", () => {
       );
     }
 
+    const parsedUrl = new URL(DATABASE_URL);
+    const localHosts = new Set(["localhost", "127.0.0.1", "::1"]);
+    if (!localHosts.has(parsedUrl.hostname)) {
+      throw new Error(
+        `Refusing to run integration tests against non-local database host '${parsedUrl.hostname}'. Use an isolated local Supabase/PostgreSQL instance.`
+      );
+    }
+
     client = new Client({ connectionString: DATABASE_URL });
     await client.connect();
 
-    const m1 = fs.readFileSync(
-      path.resolve(__dirname, "../supabase/migrations/0001_initial_schema.sql"),
-      "utf-8"
-    );
-    const m2 = fs.readFileSync(
-      path.resolve(__dirname, "../supabase/migrations/0002_rls_policies.sql"),
-      "utf-8"
-    );
-    const m3 = fs.readFileSync(
-      path.resolve(__dirname, "../supabase/migrations/0003_security_remediation.sql"),
-      "utf-8"
-    );
+    const tableCheck = await client.query(`SELECT to_regclass('public.tenants') AS tbl`);
+    if (!tableCheck.rows[0]?.tbl) {
+      const m1 = fs.readFileSync(
+        path.resolve(__dirname, "../supabase/migrations/0001_initial_schema.sql"),
+        "utf-8"
+      );
+      const m2 = fs.readFileSync(
+        path.resolve(__dirname, "../supabase/migrations/0002_rls_policies.sql"),
+        "utf-8"
+      );
+      const m3 = fs.readFileSync(
+        path.resolve(__dirname, "../supabase/migrations/0003_security_remediation.sql"),
+        "utf-8"
+      );
 
-    await client.query(m1);
-    await client.query(m2);
-    await client.query(m3);
+      await client.query(m1);
+      await client.query(m2);
+      await client.query(m3);
+    }
 
     // Seed valid auth.users records
     await client.query(
