@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>SMASH HOUSE — Smash burgers, shakes & loaded fries</title>
+<meta name="description" content="SMASH HOUSE — smashed fresh, stacked high. Smash burgers, crispy chicken, loaded fries and thick shakes."/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- NAV -->
+<header class="nav-wrap" id="top">
+  <nav class="nav" aria-label="Primary">
+    <a class="logo" href="#top" aria-label="Smash House home">
+      <span class="logo-mark">S<span class="logo-flame">◆</span></span>
+      <span class="logo-text">SMASH<br/>HOUSE</span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#top" class="active">HOME</a>
+      <a href="#shakes">SHAKES</a>
+      <a href="#menu">MENU</a>
+      <a href="#kitchen">KITCHEN</a>
+    </div>
+    <div class="nav-cta">
+      <a class="btn btn-ghost" href="#book">BOOK IN 3D</a>
+      <a class="btn btn-lime" href="#book">ORDER AHEAD <span class="btn-arrow">→</span></a>
+      <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">☰</button>
+    </div>
+  </nav>
+</header>
+
+<!-- 01 HERO -->
+<section class="hero" id="hero">
+  <div class="hero-bg" aria-hidden="true"><div class="hero-glow"></div></div>
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="eyebrow-line"></span> SMASH HOUSE · SMASH BURGERS BY THE GRILL</p>
+      <p class="hero-count"><strong id="heroIdx">01</strong> / 08 <span class="hero-count-line"></span> FROM THE GRILL</p>
+      <h1 class="hero-title"><span id="heroTitleA">DOUBLE SMASH</span><span id="heroTitleB" class="lime">CHEESEBURGER</span></h1>
+      <p class="hero-desc" id="heroDesc">Two smashed patties, molten cheddar, house pickles and secret sauce on a toasted brioche.</p>
+      <div class="hero-buy">
+        <span class="price" id="heroPrice">$12.90</span>
+        <button class="btn btn-white" id="viewDish">VIEW THE DISH →</button>
+      </div>
+      <div class="hero-controls">
+        <button class="round-btn" id="heroPrev" aria-label="Previous dish">←</button>
+        <div class="hero-progress" id="heroProgress"></div>
+        <button class="round-btn" id="heroNext" aria-label="Next dish">→</button>
+      </div>
+      <p class="hero-hint"><span class="hint-dot"></span> DRAG THE TRAY · TAP THE DISH TO SEE WHAT'S INSIDE</p>
+    </div>
+    <div class="hero-stage">
+      <div class="tray-wrap">
+        <div class="tray" id="tray"></div>
+        <div class="tray-ring" aria-hidden="true"></div>
+        <div class="tray-label" aria-hidden="true">SMASH · STACK · SHAKE ·</div>
+      </div>
+      <div class="open-pill" id="openPill">● OPEN NOW · UNTIL 23:30</div>
+    </div>
+  </div>
+  <div class="ticker" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></div>
+</section>
+
+<!-- 02 SET YOUR TRAY -->
+<section class="tray-section" id="traySection">
+  <div class="section-head reveal">
+    <p class="kicker">BUILD YOUR OWN</p>
+    <h2 class="h2">SET YOUR OWN <em>TRAY</em></h2>
+  </div>
+  <div class="tray-layout">
+    <div class="tray-board reveal">
+      <div class="big-tray" id="bigTray">
+        <div class="big-tray-inner" id="bigTrayInner"></div>
+      </div>
+      <p class="tray-board-hint">Tap + to drop a dish on the tray</p>
+    </div>
+    <div class="tray-side">
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div class="dish-list" id="dishList"></div>
+    </div>
+    <aside class="ticket reveal" id="ticket">
+      <div class="ticket-head">
+        <span class="ticket-count" id="ticketCount">0 ITEMS</span>
+        <h3>YOUR TRAY</h3>
+        <button class="ticket-clear" id="clearTray">CLEAR TRAY</button>
+      </div>
+      <div class="ticket-lines" id="ticketLines"><p class="ticket-empty">Your tray is empty — add something tasty.</p></div>
+      <div class="ticket-total"><span>TOTAL</span><strong id="ticketTotal">$0.00</strong></div>
+      <button class="btn btn-lime btn-block" id="orderWithBooking">ORDER WITH MY BOOKING <span class="btn-arrow">→</span></button>
+    </aside>
+  </div>
+</section>
+
+<!-- 03 KITCHEN -->
+<section class="kitchen" id="kitchen">
+  <div class="kitchen-hero reveal">
+    <img class="kitchen-img" src="assets/kitchen-flame.jpg" alt="Flame grill at Smash House"/>
+    <div class="kitchen-overlay"></div>
+    <div class="kitchen-copy">
+      <p class="kicker light">— THE KITCHEN —</p>
+      <h2 class="h2 light">CLEAN FLAVOUR, FIERCE FLAME,<br/><span class="lime">HONEST BEEF</span></h2>
+      <p>No shortcuts. A hot grill, smashed to order, and ingredients that speak for themselves — filmed live on our line.</p>
+      <a class="btn btn-ghost-light" href="#menu">SEE THE MENU →</a>
+      <p class="kitchen-meta"><strong>01</strong> FULL FLAME · LIVE FROM THE LINE</p>
+    </div>
+  </div>
+  <div class="combo-grid" id="comboGrid"></div>
+</section>
+
+<!-- 04 STRIPS -->
+<section class="strips-section" id="stripsSection">
+  <div class="section-head center reveal">
+    <p class="kicker">— INSIDE THE HOUSE —</p>
+    <h2 class="h2 red">DINING AT <em>SMASH HOUSE</em></h2>
+    <p class="section-sub">A fast, loud, neon-lit room built around one grill and one shake bar.</p>
+  </div>
+  <div class="strips" id="strips"></div>
+</section>
+
+<!-- 05 SHAKE REEL -->
+<section class="reel-section" id="shakes">
+  <div class="jelly" aria-hidden="true">
+    <svg viewBox="0 0 1200 120" preserveAspectRatio="none"><path id="jellyPath" d="M0,60 C200,20 400,100 600,60 C800,20 1000,100 1200,60" fill="none" stroke="none"/><text><textPath href="#jellyPath" id="jellyText">BISCOFF BLAST ◆ OREO CRUNCH ◆ STRAWBERRY CLOUD ◆ SALTED CARAMEL ◆ MANGO TANGO ◆ MINT CHIP ◆ </textPath></text></svg>
+  </div>
+  <div class="reel-pin" id="reelPin">
+    <div class="reel-head">
+      <h2 class="reel-title"><span id="typeWord">Wildly</span> <span class="reel-title-sub">DELICIOUS.</span></h2>
+      <p class="reel-sub">Thick shakes, poured to order. Scroll to spin the reel.</p>
+    </div>
+    <div class="reel-viewport">
+      <div class="reel-track" id="reelTrack"></div>
+    </div>
+    <div class="reel-foot">
+      <span>SCROLL →</span>
+      <div class="reel-bar"><span id="reelBarFill"></span></div>
+      <strong id="reelCount">01 / 08</strong>
+    </div>
+  </div>
+</section>
+
+<!-- 06 OFFERS -->
+<section class="offers" id="offers">
+  <div class="offer-card reveal" id="offerCard">
+    <div class="offer-copy">
+      <p class="offer-kicker" id="offerKicker">LUNCH RUSH</p>
+      <h3 class="offer-title" id="offerTitle">2-FOR-1 SMASH</h3>
+      <p class="offer-sub" id="offerSub">Every weekday 12–3pm</p>
+      <p class="offer-body" id="offerBody">Buy one smash burger, get the second on the house.</p>
+      <a class="btn btn-lime" href="#book" id="offerCta">ORDER NOW</a>
+    </div>
+    <div class="offer-media">
+      <img id="offerImg" src="assets/hero-smash.png" alt="Offer"/>
+      <span class="offer-badge" id="offerBadge">SAVE 50%</span>
+    </div>
+    <button class="offer-arrow prev" id="offerPrev" aria-label="Previous offer">‹</button>
+    <button class="offer-arrow next" id="offerNext" aria-label="Next offer">›</button>
+    <div class="offer-dots" id="offerDots"></div>
+  </div>
+</section>
+
+<!-- 07 MENU BOOK -->
+<section class="book-section" id="menu">
+  <div class="section-head center reveal">
+    <p class="kicker">— THE MENU —</p>
+    <h2 class="h2">OPEN THE <em>BOOK</em></h2>
+  </div>
+  <div class="book-scroll" id="bookScroll">
+    <div class="book-pin" id="bookPin">
+      <div class="book" id="book">
+        <div class="book-cover" id="bookCover"><div class="book-cover-inner"><span class="book-logo">SMASH<br/>HOUSE</span><span class="book-cover-sub">SMASHED FRESH · STACKED HIGH</span></div></div>
+        <div class="book-pages" id="bookPages"></div>
+      </div>
+    </div>
+  </div>
+  <div class="book-chips" id="bookChips"></div>
+</section>
+
+<!-- 08 FLAME & FROST -->
+<section class="wipe-section" id="wipeSection">
+  <div class="wipe-marquee" aria-hidden="true"><span>FLAME & FROST ◆ SMASH & SHAKE ◆ </span><span>FLAME & FROST ◆ SMASH & SHAKE ◆ </span></div>
+  <div class="wipe-frame reveal" id="wipeFrame">
+    <div class="wipe-layer frost">
+      <img src="assets/shake-strawberry.jpg" alt="Frost shake station"/>
+      <div class="wipe-copy right"><span class="wipe-num">02</span><h3>FROST</h3><p>THICK SHAKES · SLOW POURED</p></div>
+    </div>
+    <div class="wipe-layer flame" id="wipeFlame">
+      <img src="assets/fire-grill.jpg" alt="Flame grill station"/>
+      <div class="wipe-copy left"><span class="wipe-num">01</span><h3>FLAME</h3><p>SMASHED AT 220° · LIVE</p></div>
+    </div>
+    <div class="wipe-handle" id="wipeHandle"><span>↔</span></div>
+    <div class="wipe-center">
+      <h3>TWO STATIONS.<br/><span class="lime">ONE KITCHEN.</span></h3>
+      <p>Watch both stations fire up from your table.</p>
+      <a class="btn btn-lime" href="#book">BOOK A TABLE →</a>
+    </div>
+    <div class="wipe-card">
+      <p class="wipe-card-kicker">TONIGHT · FROM 6 PM</p>
+      <p><strong>Pick your seat in 3D</strong></p>
+      <a class="btn btn-white btn-sm" href="#book">EXPLORE THE VENUE →</a>
+    </div>
+  </div>
+</section>
+
+<!-- 09 MOOD -->
+<section class="mood" id="mood">
+  <div class="mood-head reveal">
+    <p class="kicker light">AT THE COUNTER THIS WEEK</p>
+    <h2 class="h2 light">EVERY DAY HAS A MOOD.</h2>
+  </div>
+  <div class="mood-strip" id="moodStrip">
+    <div class="mood-track" id="moodTrack"></div>
+  </div>
+</section>
+
+<!-- 10 BOOKING -->
+<section class="booking" id="book">
+  <div class="booking-card reveal">
+    <div class="booking-media">
+      <img src="assets/venue-neon.jpg" alt="Smash House interior"/>
+      <div class="booking-media-copy"><p class="kicker light">ORDER AHEAD</p><h3>BOOK A TABLE.</h3><p>Pick a time, we’ll fire the grill.</p></div>
+    </div>
+    <div class="booking-body">
+      <div class="booking-grid">
+        <div class="field"><label>DATE</label><div class="chips" id="dateChips"></div></div>
+        <div class="field"><label>TIME</label><div class="chips" id="timeChips"></div></div>
+        <div class="field"><label>SEAT</label><div class="zone-grid" id="zoneGrid"></div></div>
+        <div class="field-row">
+          <div class="field"><label>GUESTS</label><div class="stepper"><button id="guestMinus">−</button><strong id="guestCount">2</strong><button id="guestPlus">+</button></div></div>
+          <div class="field"><label>NAME</label><input id="bookName" placeholder="Your name" autocomplete="name"/></div>
+          <div class="field"><label>PHONE</label><input id="bookPhone" placeholder="Phone" inputmode="tel" autocomplete="tel"/></div>
+        </div>
+      </div>
+      <div class="booking-ticket" id="bookingTicket">Pick a date and time to see your ticket.</div>
+      <div class="booking-actions">
+        <button class="btn btn-lime btn-lg" id="requestTable">REQUEST MY TABLE →</button>
+        <a class="btn btn-ghost" href="#top">BOOK IN 3D VIEW</a>
+      </div>
+      <p class="booking-note" id="bookingNote"></p>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div><strong>SMASH HOUSE</strong><p>Smashed fresh, stacked high.</p></div>
+    <div><p id="footerHours">Open daily 11:00 – 23:30 · Late nights Fri–Sat until 01:00</p><p>42 Grill Lane, Downtown · +1 (555) 010-2299</p></div>
+    <a class="btn btn-white btn-sm" href="#top">BACK TO TOP ↑</a>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
