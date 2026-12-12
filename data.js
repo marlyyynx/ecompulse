@@ -40,7 +40,7 @@ window.DATA = {
     { value: 120000, suffix: "+", label: "burgers smashed since 2022" },
     { value: 4.8, decimals: 1, suffix: "★", label: "on Google — 2,300 reviews" },
     { value: 2, suffix: "", label: "houses in Constantine" },
-    { value: 100, suffix: "%", label: "halal, local beef" },
+    { value: 4, suffix: "min", label: "from griddle to your tray" },
   ],
 
   dishes: [
@@ -48,7 +48,7 @@ window.DATA = {
     { id:"smash", name:"Double Smash Cheese", short:"Double Smash", price:950, desc:"Two thin-smashed beef patties, double cheddar, pickles, onions and our house sauce on a toasted potato bun.", img:"assets/hero-smash.jpg", cat:"burgers", tag:"Signature" },
     { id:"chicken", name:"Crispy Chicken Stack", short:"Crispy Chicken", price:850, desc:"Buttermilk fried chicken thigh, crunchy slaw, pickles and honey-mustard mayo.", img:"assets/hero-chicken.jpg", cat:"chicken", tag:"Crowd favourite" },
     { id:"fries", name:"Loaded Kefta Fries", short:"Kefta Fries", price:650, desc:"Golden fries, spiced kefta, cheddar sauce, jalapeños and a swirl of harissa mayo.", img:"assets/hero-fries.jpg", cat:"fries", tag:"Sharing" },
-    { id:"beefbacon", name:"Beef Bacon Smash", short:"Beef Bacon", price:1150, desc:"Halal smoked beef, double smash, caramelised onion and a glossy brioche top.", img:"assets/hero-bacon.jpg", cat:"burgers", tag:"Halal smoked beef" },
+    { id:"beefbacon", name:"Beef Bacon Smash", short:"Beef Bacon", price:1150, desc:"Smoked beef, double smash, caramelised onion and a glossy brioche top.", img:"assets/hero-bacon.jpg", cat:"burgers", tag:"Smoky" },
     { id:"harissa", name:"Harissa Hot Chicken", short:"Harissa Hot", price:900, desc:"Crispy chicken glazed in honey-harissa, sesame, spring onion and cool slaw.", img:"assets/hero-korean.jpg", cat:"chicken", tag:"Spicy" },
     { id:"mushroom", name:"Mushroom Melt", short:"Mushroom Melt", price:1050, desc:"Smash patty, sautéed mushrooms, melted cheese, garlic mayo and rocket.", img:"assets/hero-mushroom.jpg", cat:"burgers", tag:"New" },
     { id:"harissafries", name:"Frites Harissa", short:"Frites Harissa", price:350, desc:"Skin-on fries tossed in harissa salt, fresh coriander and a squeeze of lemon.", img:"assets/hero-peri.jpg", cat:"fries", tag:"Side" },
@@ -89,7 +89,7 @@ window.DATA = {
   ],
 
   steps: [
-    { n:"01", title:"Local beef, never frozen", body:"Halal beef from our butcher in Constantine, ground every morning and balled by hand — 90 g each, no fillers.", img:"assets/photos/smash-griddle.jpg" },
+    { n:"01", title:"Local beef, never frozen", body:"Fresh beef from our butcher in Constantine, ground every morning and balled by hand — 90 g each, no fillers.", img:"assets/photos/smash-griddle.jpg" },
     { n:"02", title:"Smash it hard", body:"Onto a 230° flat-top and pressed paper-thin. That crust? It's called flavour.", img:"assets/photos/smash-press2.jpg" },
     { n:"03", title:"Melt the cheese", body:"Cheddar goes on the second it's flipped, steamed under a dome for twelve seconds.", img:"assets/photos/smash-cheese.jpg" },
     { n:"04", title:"Stack & serve", body:"Toasted potato bun, house sauce, pickles. From griddle to tray in under four minutes.", img:"assets/photos/burger-closeup.jpg" },
@@ -159,5 +159,5 @@ window.DATA = {
     { id:"takeaway", label:"Takeaway", img:"assets/photos/kitchen-cook2.jpg" },
   ],
 
-  ticker: ["100% halal", "Smashed fresh in Constantine", "Tacos · Chawarma · Smash", "Open till midnight", "Delivery on Yassir", "Friday from 14h", "Shakes poured all day"],
+  ticker: ["Sauce algérienne on everything", "Smashed fresh in Constantine", "Tacos · Chawarma · Smash", "Open till midnight", "Delivery on Yassir", "Friday from 14h", "Shakes poured all day"],
 };

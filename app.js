@@ -88,10 +88,10 @@ $$("[data-split]").forEach(splitWords);
 })();
 
 /* ==========================================================
-   NAV — burger, hide on scroll down, active link, progress bar
+   NAV — burger, hide on scroll down, active link
    ========================================================== */
 (function nav(){
-  const wrap = $(".nav-wrap"), links = $("#navLinks"), burger = $("#burger"), bar = $("#progress");
+  const wrap = $(".nav-wrap"), links = $("#navLinks"), burger = $("#burger");
   burger.addEventListener("click", () => {
     const open = links.classList.toggle("open");
     burger.setAttribute("aria-expanded", open);
@@ -105,8 +105,6 @@ $$("[data-split]").forEach(splitWords);
     acc = clamp(acc + velocity, -120, 120);
     if (scrollY < 120 || acc < -30) wrap.classList.remove("hide");
     else if (acc > 60) wrap.classList.add("hide");
-    const max = document.documentElement.scrollHeight - vh;
-    bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
   });
 
   const map = {menu:"#menu", shakes:"#shakes", kitchen:"#kitchen", find:"#find"};
@@ -136,29 +134,10 @@ $$("[data-split]").forEach(splitWords);
 })();
 
 /* ==========================================================
-   OPEN / CLOSED (Africa/Algiers time)
-   ========================================================== */
-(function openStatus(){
-  const el = $("#openText"), pill = $("#openPill");
-  function check(){
-    let now;
-    try { now = new Date(new Date().toLocaleString("en-US", {timeZone: "Africa/Algiers"})); } catch(e) { now = new Date(); }
-    const day = now.getDay(), h = now.getHours() + now.getMinutes()/60; // 5 = Friday
-    let open = false, until = "00:00", opens = "11:00";
-    if (day === 5) { open = h >= 14; until = "01:00"; opens = "14:00"; }
-    else if (day === 6 && h < 1) { open = true; until = "01:00"; }       // Friday night spill-over
-    else { open = h >= 11; until = "00:00"; }
-    pill.classList.toggle("closed", !open);
-    el.textContent = open ? `Open now · till ${until}` : `Closed · opens ${opens}`;
-  }
-  check(); setInterval(check, 60000);
-})();
-
-/* ==========================================================
    HERO — rotating tray with centre plate
    ========================================================== */
 const heroDishes = D.dishes.slice(0, 8);
-let heroIdx = 0, heroRot = 0, heroTarget = 0;
+let heroIdx = 0, heroRot = 0;
 const tray = $("#tray");
 (function hero(){
   const step = 360 / heroDishes.length;
@@ -180,50 +159,50 @@ const tray = $("#tray");
     $$(".tray-dish", tray).forEach((el, i) => el.classList.toggle("active", i === heroIdx));
     if (animate) { retrigger($(".hero-dish-name")); retrigger($("#heroDesc")); retrigger($("#trayCenter")); }
   }
-  window.goHero = function(i){
-    heroIdx = ((i % heroDishes.length) + heroDishes.length) % heroDishes.length;
-    let t = -heroIdx * step;
-    while (t - heroRot > 180) t -= 360;
-    while (t - heroRot < -180) t += 360;
-    heroTarget = t; render();
-  };
+  const mod = (a, n) => ((a % n) + n) % n;
+  const norm = a => { a = mod(a + 180, 360) - 180; return a; };
+  const SPEED = reduced ? 0 : -7.5;           // degrees per second — never stops
+  let nudge = 0, dragging = false, speedNow = SPEED, lastT = performance.now();
+  // rotate so plate i sits at the top (12 o'clock), then keep spinning
+  window.goHero = function(i){ nudge = norm(-i * step - heroRot); };
   $("#heroPrev").addEventListener("click", () => goHero(heroIdx - 1));
   $("#heroNext").addEventListener("click", () => goHero(heroIdx + 1));
-  $("#viewDish").addEventListener("click", e => {
+  $("#viewDish").addEventListener("click", () => {
     const d = heroDishes[heroIdx];
     addToTray(d.id, $("#trayCenterImg"));
     toast(`${d.name} added · ${money(d.price)}`);
   });
 
-  // drag to spin (tap a plate = select it)
+  // drag to spin (tap a plate = bring it to the top)
   const stage = $(".hero-stage");
-  let down = false, sx = 0, sy = 0, startRot = 0, moved = false, downTarget = null;
+  let down = false, sx = 0, sy = 0, startRot = 0, moved = false, downTarget = null, lastX = 0, flick = 0;
   stage.addEventListener("pointerdown", e => {
-    down = true; moved = false; sx = e.clientX; sy = e.clientY; startRot = heroTarget;
+    down = true; moved = false; sx = lastX = e.clientX; sy = e.clientY; startRot = heroRot;
     downTarget = e.target.closest(".tray-dish");
   });
   window.addEventListener("pointermove", e => {
     if (!down) return;
     const dx = e.clientX - sx;
-    if (!moved && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(e.clientY - sy)) { moved = true; stage.setPointerCapture && stage.setPointerCapture(e.pointerId); }
-    if (moved) { heroTarget = startRot + dx * 0.45; heroRot = heroTarget; }
+    if (!moved && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(e.clientY - sy)) { moved = true; dragging = true; nudge = 0; stage.setPointerCapture && stage.setPointerCapture(e.pointerId); }
+    if (moved) { flick = (e.clientX - lastX) * 0.45; lastX = e.clientX; heroRot = startRot + dx * 0.45; }
   });
   window.addEventListener("pointerup", () => {
-    if (!down) return; down = false;
+    if (!down) return; down = false; dragging = false;
     if (!moved) { if (downTarget) goHero(+downTarget.dataset.i); return; }
-    const snapped = Math.round(heroTarget / step) * step;
-    heroIdx = ((Math.round(-snapped / step) % heroDishes.length) + heroDishes.length) % heroDishes.length;
-    heroTarget = snapped; render();
+    nudge = clamp(flick * 12, -120, 120);       // a flick carries some momentum
   });
 
-  // gentle auto-advance until the user interacts
-  let auto = setInterval(() => goHero(heroIdx + 1), 5200);
-  ["pointerdown", "keydown"].forEach(ev => stage.addEventListener(ev, () => { clearInterval(auto); auto = null; }, {once:true}));
-  [$("#heroPrev"), $("#heroNext")].forEach(b => b.addEventListener("click", () => { clearInterval(auto); }));
-
   tickers.push(() => {
-    heroRot = lerp(heroRot, heroTarget, 0.085);
-    tray.style.transform = `rotate(${heroRot}deg)`;
+    const now = performance.now(), dt = Math.min((now - lastT) / 1000, 0.05); lastT = now;
+    if (!dragging) {
+      speedNow = lerp(speedNow, SPEED, 0.05);
+      heroRot += speedNow * dt;
+      const k = nudge * 0.08; heroRot += k; nudge -= k;
+      if (Math.abs(nudge) < 0.01) nudge = 0;
+    }
+    tray.style.transform = `rotate(${heroRot.toFixed(2)}deg)`;
+    const idx = mod(Math.round(-heroRot / step), heroDishes.length);
+    if (idx !== heroIdx) { heroIdx = idx; render(); }
   });
   render(false);
 })();
@@ -421,8 +400,6 @@ renderTabs(); renderDishList(); renderTray();
     x = lerp(x, -p * max, 0.12);
     skew = lerp(skew, reduced ? 0 : clamp(-velocity * 0.12, -7, 7), 0.15);
     track.style.transform = `translate3d(${x}px,0,0) skewX(${skew}deg)`;
-    $("#reelBarFill").style.width = (p * 100) + "%";
-    $("#reelCount").textContent = `${pad2(clamp(Math.round(p * (n - 1)) + 1, 1, n))} / ${pad2(n)}`;
   });
 })();
 
@@ -459,10 +436,18 @@ renderTabs(); renderDishList(); renderTray();
 (function book(){
   const ch = D.bookChapters, n = ch.length;
   const book = $("#book"), sec = $("#bookScroll");
-  const page = c => `<div class="face front page"><p class="page-k">Chapter ${pad2(ch.indexOf(c)+1)}</p><h4>${c.title}</h4><ul>${c.items.map(([name, p]) => `<li><span>${name}</span><b>${money(p)}</b></li>`).join("")}</ul><p class="page-foot">100% halal · prices include taxes · ask us about allergens</p></div>`;
+  const page = c => `<div class="face front page"><p class="page-k">Chapter ${pad2(ch.indexOf(c)+1)}</p><h4>${c.title}</h4><ul>${c.items.map(([name, p]) => `<li><span>${name}</span><b>${money(p)}</b></li>`).join("")}</ul><p class="page-foot">Prices in DA, taxes included · ask us about allergens</p></div>`;
   const photo = c => `<div class="face back"><img src="${c.img}" alt="${c.title}" loading="lazy"/><span class="page-tag">${c.title}</span></div>`;
-  const cover = `<div class="leaf" data-k="0"><div class="face front cover-front"><span class="cover-sub">Menu · قائمة الطعام</span><div class="cover-logo">Smash<em>House</em></div><span class="cover-ar">قسنطينة · Constantine</span></div>${photo(ch[0])}</div>`;
-  const leaves = ch.map((c, i) => `<div class="leaf" data-k="${i+1}">${page(c)}${i < n-1 ? photo(ch[i+1]) : `<div class="face back cover-front"><div class="cover-logo">Bon<em>appétit</em></div><span class="cover-ar">بالصحة</span></div>`}</div>`).join("");
+  const ring = `<svg class="cover-ring" viewBox="0 0 200 200" aria-hidden="true"><text><textPath href="#shCirc" textLength="484" lengthAdjust="spacing">SMASH HOUSE ✺ CONSTANTINE ✺ EST. 2022 ✺ MENU ✺</textPath></text></svg>`;
+  const emblem = `<div class="cover-emblem">${ring}<div class="cover-badge"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#sh-burger"/></svg></div></div>`;
+  const cover = `<div class="leaf" data-k="0"><div class="face front cover-front">
+      <div class="cover-top"><span>La carte</span><span>N°04 · 2026</span></div>
+      ${emblem}
+      <div class="cover-title"><h3>Smash<em>House</em></h3><p class="cover-ar">قائمة الطعام</p></div>
+      <div class="cover-rule">✺</div>
+      <div class="cover-foot"><span>Burgers · Tacos · Shakes</span><span>Constantine</span></div>
+    </div>${photo(ch[0])}</div>`;
+  const leaves = ch.map((c, i) => `<div class="leaf" data-k="${i+1}">${page(c)}${i < n-1 ? photo(ch[i+1]) : `<div class="face back cover-front cover-back">${emblem}<div class="cover-title"><h3>Bon<em>appétit</em></h3><p class="cover-ar">بالصحة و الراحة</p></div><div class="cover-foot"><span>${D.brand.phone}</span><span>${D.brand.instagram}</span></div></div>`}</div>`).join("");
   book.innerHTML = cover + leaves;
   const all = $$(".leaf", book);
   $("#bookChips").innerHTML = ch.map((c, i) => `<button data-i="${i}" class="${i===0?"on":""}">${c.label}</button>`).join("");

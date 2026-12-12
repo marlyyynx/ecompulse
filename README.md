@@ -6,7 +6,8 @@ One-page site for a smash-burger house in Constantine, Algeria: smash burgers, c
 
 ## Identity
 
-- **Palette:** paper `#F6EEE3`, ink `#1C1512`, tomato red `#E2412B`, mustard `#F4B223`, pickle green `#1F5D3A`, rose `#F2C4B3`.
+- **Palette:** vibrant gradients. Fire `#FF2D6F → #FF4B2B → #FF8A1A`, sun `#FFC21A`, grape `#7B2FF7 → #D8338F`, mint `#2BD98A`, plum ink `#1E0B24`, all on a glowing peach/pink background.
+- **Logo:** `assets/logo.svg` (horizontal), `assets/logo-mark.svg` (round mark), `assets/favicon.svg`. The same mark appears in the nav, the loader, the footer and the menu cover.
 - **Type (Google Fonts):**
   - Bricolage Grotesque for display.
   - DM Sans for body text.
@@ -31,7 +32,7 @@ One-page site for a smash-burger house in Constantine, Algeria: smash burgers, c
 5. **Kitchen:** a parallax hero with four combo cards that tilt in 3D.
 6. **How we smash:** sticky stacked cards that shrink as the next one arrives.
 7. **Inside the house:** expanding photo strips.
-8. **Shake reel:** a pinned section where vertical scroll moves the cards sideways. It has a typing headline, a jelly skew effect and a progress bar.
+8. **Shake reel:** a pinned section where vertical scroll moves the cards sideways. It has a typing headline and a jelly skew effect.
 9. **Offers:** a slider with autoplay and swipe.
 10. **Menu book:** pages turn in 3D as you scroll, with chapter chips.
 11. **Flame & Frost:** a drag wipe between the griddle and the shake bar.
