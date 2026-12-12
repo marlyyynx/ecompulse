@@ -4,7 +4,7 @@ const $$ = (s, c=document) => [...c.querySelectorAll(s)];
 const money = n => "$" + n.toFixed(2);
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp = (a,b,t)=>a+(b-a)*t;
-const DATA = window.DATA;
+// DATA comes from data.js (global)
 
 function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2600); }
 
@@ -125,7 +125,7 @@ $("#orderWithBooking").addEventListener("click",()=>{
   const total=entries.reduce((s,[id,q])=>s+DATA.dishes.find(d=>d.id===id).price*q,0);
   const names=entries.map(([id,q])=>`${q}× ${DATA.dishes.find(d=>d.id===id).name}`).join(", ");
   $("#bookingNote").textContent = `Pre-order · ${money(total)} · ${names}`;
-  $("#book").scrollIntoView({behavior:"smooth"});
+  $("#booking").scrollIntoView({behavior:"smooth"});
   toast("Tray attached to your booking");
 });
 renderTabs(); renderDishList(); renderTray();
